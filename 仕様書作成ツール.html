@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>システム要件定義・方式設計 作成支援ツール</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="app-header">
+    <div>
+      <p class="eyebrow">SYSTEM DEVELOPMENT LEARNING TOOL</p>
+      <h1>システム要件定義・方式設計 作成支援ツール</h1>
+      <p class="subtitle">入力した内容が、右側の文書にリアルタイムで反映されます。</p>
+    </div>
+    <div class="header-actions">
+      <button id="sampleBtn" class="btn secondary">サンプル入力</button>
+      <button id="clearBtn" class="btn danger">入力をクリア</button>
+      <button id="printBtn" class="btn primary">印刷・PDF保存</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="input-panel">
+      <div class="panel-title">
+        <span class="step-number">1</span>
+        <div>
+          <h2>情報を入力する</h2>
+          <p>授業で扱いやすい基本項目に絞っています。</p>
+        </div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-label">
+          <span>入力進捗</span>
+          <strong id="progressText">0%</strong>
+        </div>
+        <div class="progress-bar"><div id="progressFill"></div></div>
+      </div>
+
+      <nav class="form-tabs" aria-label="入力カテゴリー">
+        <button class="tab-btn active" data-tab="basic">基本情報</button>
+        <button class="tab-btn" data-tab="requirements">要件定義</button>
+        <button class="tab-btn" data-tab="architecture">方式設計</button>
+      </nav>
+
+      <form id="systemForm">
+        <div class="tab-content active" id="basic">
+          <div class="form-group">
+            <label for="systemName">システム名 <span class="required">必須</span></label>
+            <input id="systemName" type="text" placeholder="例：学生出席管理システム">
+          </div>
+
+          <div class="form-group">
+            <label for="purpose">導入目的 <span class="required">必須</span></label>
+            <textarea id="purpose" rows="3" placeholder="何を改善・解決するシステムか"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="background">背景・現状の課題</label>
+            <textarea id="background" rows="3" placeholder="現在困っていること、改善したいこと"></textarea>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="owner">利用部門・依頼者</label>
+              <input id="owner" type="text" placeholder="例：教務部">
+            </div>
+            <div class="form-group">
+              <label for="users">主な利用者</label>
+              <input id="users" type="text" placeholder="例：教員、学生、事務職員">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="scope">対象範囲</label>
+            <textarea id="scope" rows="3" placeholder="このシステムで扱う範囲"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="outOfScope">対象外</label>
+            <textarea id="outOfScope" rows="2" placeholder="今回は扱わない範囲"></textarea>
+          </div>
+        </div>
+
+        <div class="tab-content" id="requirements">
+          <div class="form-group">
+            <label>必要な機能</label>
+            <div class="check-grid">
+              <label><input type="checkbox" name="functions" value="ログイン・利用者認証"> ログイン・認証</label>
+              <label><input type="checkbox" name="functions" value="データの登録"> データ登録</label>
+              <label><input type="checkbox" name="functions" value="データの検索・一覧表示"> 検索・一覧</label>
+              <label><input type="checkbox" name="functions" value="データの編集・削除"> 編集・削除</label>
+              <label><input type="checkbox" name="functions" value="集計・グラフ表示"> 集計・グラフ</label>
+              <label><input type="checkbox" name="functions" value="CSV・Excel出力"> CSV・Excel出力</label>
+              <label><input type="checkbox" name="functions" value="PDF・印刷"> PDF・印刷</label>
+              <label><input type="checkbox" name="functions" value="メール・通知"> メール・通知</label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="customFunctions">その他の機能</label>
+            <textarea id="customFunctions" rows="3" placeholder="1行に1つずつ入力"></textarea>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="availability">利用可能時間</label>
+              <select id="availability">
+                <option value="">選択してください</option>
+                <option>平日の日中のみ</option>
+                <option>毎日 6:00～23:00</option>
+                <option>24時間365日</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="concurrentUsers">想定同時利用者数</label>
+              <select id="concurrentUsers">
+                <option value="">選択してください</option>
+                <option>10人未満</option>
+                <option>10～50人</option>
+                <option>51～100人</option>
+                <option>101～300人</option>
+                <option>301人以上</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="responseTime">応答速度</label>
+              <select id="responseTime">
+                <option value="">選択してください</option>
+                <option>通常操作は1秒以内</option>
+                <option>通常操作は3秒以内</option>
+                <option>通常操作は5秒以内</option>
+                <option>特に定めない</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="securityLevel">セキュリティレベル</label>
+              <select id="securityLevel">
+                <option value="">選択してください</option>
+                <option>基本：ID・パスワード</option>
+                <option>標準：権限管理・通信暗号化</option>
+                <option>高：多要素認証・操作ログ・厳格な権限管理</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="dataItems">主な管理データ</label>
+            <textarea id="dataItems" rows="3" placeholder="例：学籍番号、氏名、出席日時、授業名"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="constraints">制約条件</label>
+            <textarea id="constraints" rows="3" placeholder="予算、納期、既存環境、使用端末など"></textarea>
+          </div>
+        </div>
+
+        <div class="tab-content" id="architecture">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="systemType">システム形態</label>
+              <select id="systemType">
+                <option value="">選択してください</option>
+                <option>Webシステム</option>
+                <option>デスクトップアプリ</option>
+                <option>スマートフォンアプリ</option>
+                <option>Webとスマートフォンの併用</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="operation">運用場所</label>
+              <select id="operation">
+                <option value="">選択してください</option>
+                <option>クラウド環境</option>
+                <option>校内・社内サーバー</option>
+                <option>利用者PC内の完全ローカル</option>
+                <option>クラウドと社内環境の併用</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="frontend">画面側の技術</label>
+              <select id="frontend">
+                <option value="">選択してください</option>
+                <option>HTML・CSS・JavaScript</option>
+                <option>React</option>
+                <option>Vue.js</option>
+                <option>未定</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="backend">サーバー側の技術</label>
+              <select id="backend">
+                <option value="">選択してください</option>
+                <option>Node.js・Express</option>
+                <option>Java・Spring</option>
+                <option>PHP</option>
+                <option>Python</option>
+                <option>サーバーは使用しない</option>
+                <option>未定</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="database">データ保存方式</label>
+              <select id="database">
+                <option value="">選択してください</option>
+                <option>MySQL</option>
+                <option>PostgreSQL</option>
+                <option>SQLite</option>
+                <option>CSV・JSONファイル</option>
+                <option>ブラウザ保存</option>
+                <option>未定</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="devices">対応端末</label>
+              <select id="devices">
+                <option value="">選択してください</option>
+                <option>パソコンのみ</option>
+                <option>パソコン・タブレット</option>
+                <option>パソコン・タブレット・スマートフォン</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="network">ネットワーク構成</label>
+            <select id="network">
+              <option value="">選択してください</option>
+              <option>インターネット経由</option>
+              <option>校内・社内LANのみ</option>
+              <option>スタンドアロン（ネットワーク不要）</option>
+              <option>LANとインターネットの併用</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="backup">バックアップ方式</label>
+            <select id="backup">
+              <option value="">選択してください</option>
+              <option>毎日自動バックアップ</option>
+              <option>毎週自動バックアップ</option>
+              <option>利用者が手動でファイル保存</option>
+              <option>サーバー保存と利用者PC保存を併用</option>
+              <option>未定</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="architectureNote">構成上の補足</label>
+            <textarea id="architectureNote" rows="3" placeholder="採用理由、注意点、今後検討する項目など"></textarea>
+          </div>
+        </div>
+      </form>
+
+      <div class="lesson-note">
+        <strong>講義のポイント</strong>
+        <p>要件定義は「何を実現するか」、方式設計は「どのような仕組みで実現するか」を決める工程です。</p>
+      </div>
+    </section>
+
+    <section class="preview-panel">
+      <div class="panel-title sticky-title">
+        <span class="step-number">2</span>
+        <div>
+          <h2>文書を確認する</h2>
+          <p>内容は入力と同時に更新されます。</p>
+        </div>
+      </div>
+
+      <div class="preview-switch">
+        <button class="preview-btn active" data-doc="requirementsDoc">システム要件定義書</button>
+        <button class="preview-btn" data-doc="designDoc">システム方式設計書</button>
+      </div>
+
+      <article id="requirementsDoc" class="document active">
+        <div class="doc-cover">
+          <span>システム開発文書</span>
+          <h2>システム要件定義書</h2>
+          <p class="doc-system-name" data-field="systemName">システム名未入力</p>
+          <p class="doc-date"></p>
+        </div>
+
+        <section>
+          <h3>1. システム概要</h3>
+          <dl class="doc-list">
+            <div><dt>システム名</dt><dd data-field="systemName">未入力</dd></div>
+            <div><dt>導入目的</dt><dd data-field="purpose">未入力</dd></div>
+            <div><dt>背景・課題</dt><dd data-field="background">未入力</dd></div>
+            <div><dt>利用部門・依頼者</dt><dd data-field="owner">未入力</dd></div>
+            <div><dt>主な利用者</dt><dd data-field="users">未入力</dd></div>
+          </dl>
+        </section>
+
+        <section>
+          <h3>2. 対象範囲</h3>
+          <h4>2.1 対象</h4>
+          <p data-field="scope">未入力</p>
+          <h4>2.2 対象外</h4>
+          <p data-field="outOfScope">未入力</p>
+        </section>
+
+        <section>
+          <h3>3. 機能要件</h3>
+          <ol id="functionPreview" class="requirement-list"><li>未選択</li></ol>
+        </section>
+
+        <section>
+          <h3>4. 非機能要件</h3>
+          <table>
+            <thead><tr><th>分類</th><th>要件</th></tr></thead>
+            <tbody>
+              <tr><td>利用可能時間</td><td data-field="availability">未選択</td></tr>
+              <tr><td>性能</td><td><span data-field="concurrentUsers">未選択</span>、<span data-field="responseTime">未選択</span></td></tr>
+              <tr><td>セキュリティ</td><td data-field="securityLevel">未選択</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section>
+          <h3>5. データ要件</h3>
+          <p data-field="dataItems">未入力</p>
+        </section>
+
+        <section>
+          <h3>6. 制約条件</h3>
+          <p data-field="constraints">未入力</p>
+        </section>
+      </article>
+
+      <article id="designDoc" class="document">
+        <div class="doc-cover">
+          <span>システム開発文書</span>
+          <h2>システム方式設計書</h2>
+          <p class="doc-system-name" data-field="systemName">システム名未入力</p>
+          <p class="doc-date"></p>
+        </div>
+
+        <section>
+          <h3>1. 設計方針</h3>
+          <p>
+            本システムは、<strong data-field="purpose">目的未入力</strong>を実現するため、
+            以下のシステム方式を採用する。
+          </p>
+        </section>
+
+        <section>
+          <h3>2. 全体方式</h3>
+          <div class="architecture-visual">
+            <div class="arch-box">
+              <small>利用端末</small>
+              <strong data-field="devices">未選択</strong>
+            </div>
+            <div class="arrow">→</div>
+            <div class="arch-box accent">
+              <small>システム形態</small>
+              <strong data-field="systemType">未選択</strong>
+            </div>
+            <div class="arrow">→</div>
+            <div class="arch-box">
+              <small>データ保存</small>
+              <strong data-field="database">未選択</strong>
+            </div>
+          </div>
+
+          <table>
+            <thead><tr><th>設計項目</th><th>採用方式</th></tr></thead>
+            <tbody>
+              <tr><td>システム形態</td><td data-field="systemType">未選択</td></tr>
+              <tr><td>運用場所</td><td data-field="operation">未選択</td></tr>
+              <tr><td>ネットワーク</td><td data-field="network">未選択</td></tr>
+              <tr><td>対応端末</td><td data-field="devices">未選択</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section>
+          <h3>3. ソフトウェア方式</h3>
+          <table>
+            <thead><tr><th>層</th><th>採用技術</th><th>主な役割</th></tr></thead>
+            <tbody>
+              <tr><td>画面層</td><td data-field="frontend">未選択</td><td>画面表示、入力受付、操作性の提供</td></tr>
+              <tr><td>処理層</td><td data-field="backend">未選択</td><td>業務処理、入力検証、データ連携</td></tr>
+              <tr><td>データ層</td><td data-field="database">未選択</td><td>データの保存、検索、更新</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section>
+          <h3>4. セキュリティ方式</h3>
+          <p data-field="securityLevel">未選択</p>
+        </section>
+
+        <section>
+          <h3>5. バックアップ・運用方式</h3>
+          <p data-field="backup">未選択</p>
+        </section>
+
+        <section>
+          <h3>6. 補足事項</h3>
+          <p data-field="architectureNote">未入力</p>
+        </section>
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    <p>システム開発講義用教材 | 要件定義と方式設計の違いを体験的に学ぶツール</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
